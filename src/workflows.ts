@@ -30,6 +30,36 @@ export const WORKFLOWS: WorkflowTemplate[] = [
     artDirection: ["executive presentation polish", "restrained palette", "crisp typography"],
     composition: ["balanced quadrants or stages", "clear axis or stage labels", "consistent spacing"],
     qualityChecklist: ["grid alignment is exact", "text hierarchy is clear", "no duplicated labels"]
+  },
+  {
+    name: "Product Hero Image",
+    slug: "product-hero",
+    description: "Premium product or feature hero image for web, launch, and sales surfaces.",
+    aspectRatio: "16:9",
+    outputFormat: "png",
+    artDirection: ["premium commercial lighting", "material realism", "brand-safe atmosphere"],
+    composition: ["hero object dominates first read", "background supports product story", "room for UI copy"],
+    qualityChecklist: ["product geometry is coherent", "no fake logos", "no distorted UI"]
+  },
+  {
+    name: "YouTube Social Thumbnail",
+    slug: "social-thumbnail",
+    description: "High-contrast thumbnail for YouTube, LinkedIn, X, and social campaigns.",
+    aspectRatio: "16:9",
+    outputFormat: "png",
+    artDirection: ["fast visual read", "bold contrast", "thumbnail-safe silhouettes"],
+    composition: ["one primary subject", "large readable title area", "strong foreground-background separation"],
+    qualityChecklist: ["readable at small size", "no crowded corners", "no misleading imagery"]
+  },
+  {
+    name: "Icon Asset Pack",
+    slug: "icon-asset-pack",
+    description: "Consistent icon or small-asset family for product, docs, and decks.",
+    aspectRatio: "1:1",
+    outputFormat: "png",
+    artDirection: ["cohesive stroke and fill style", "simple silhouettes", "transparent-background friendly"],
+    composition: ["even spacing", "consistent scale", "repeatable visual grammar"],
+    qualityChecklist: ["icons read at 32px", "style is consistent", "no accidental text"]
   }
 ];
 
