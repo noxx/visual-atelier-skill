@@ -60,6 +60,26 @@ export const WORKFLOWS: WorkflowTemplate[] = [
     artDirection: ["cohesive stroke and fill style", "simple silhouettes", "transparent-background friendly"],
     composition: ["even spacing", "consistent scale", "repeatable visual grammar"],
     qualityChecklist: ["icons read at 32px", "style is consistent", "no accidental text"]
+  },
+  {
+    name: "Image Edit Refinement",
+    slug: "image-edit-refinement",
+    description: "Controlled image-to-image edit while preserving subject identity and intent.",
+    aspectRatio: "match-source",
+    outputFormat: "png",
+    artDirection: ["preserve original subject", "targeted refinements only", "natural integration"],
+    composition: ["keep main geometry stable", "respect original crop", "change only requested regions"],
+    qualityChecklist: ["subject drift is minimized", "edit boundaries are invisible", "lighting remains plausible"]
+  },
+  {
+    name: "Visual QA Report",
+    slug: "visual-qa-report",
+    description: "Inspection-focused prompt for detecting defects and producing correction guidance.",
+    aspectRatio: "4:3",
+    outputFormat: "png",
+    artDirection: ["diagnostic clarity", "annotated defect callouts", "neutral presentation"],
+    composition: ["side-by-side before and after zones", "numbered findings", "clear severity grouping"],
+    qualityChecklist: ["defects are specific", "recommendations are actionable", "annotations do not obscure evidence"]
   }
 ];
 
