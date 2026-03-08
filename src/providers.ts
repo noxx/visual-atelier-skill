@@ -1,11 +1,14 @@
+import { createReadStream } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { GoogleGenAI } from "@google/genai";
+import OpenAI from "openai";
 import { writeReceipt } from "./metadata.js";
 import type { GenerationRequest, ImageReceipt, ProviderName } from "./types.js";
 
 export const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash-image";
 export const GEMINI_PREMIUM_MODEL = "gemini-3-pro-image-preview";
+export const OPENAI_IMAGE_MODEL = "gpt-image-2";
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -18,6 +21,13 @@ function mimeForPath(filePath: string): string {
   if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
   if (ext === ".webp") return "image/webp";
   return "image/png";
+}
+
+function outputSizeForAspect(aspectRatio: string): "1024x1024" | "1536x1024" | "1024x1536" | "auto" {
+  if (aspectRatio === "1:1") return "1024x1024";
+  if (["16:9", "4:3", "3:2", "21:9"].includes(aspectRatio)) return "1536x1024";
+  if (["9:16", "3:4", "2:3", "4:5"].includes(aspectRatio)) return "1024x1536";
+  return "auto";
 }
 
 async function writeImageAndReceipt(request: GenerationRequest, data: Buffer, model: string): Promise<string> {
@@ -75,9 +85,35 @@ export async function generateWithGemini(request: GenerationRequest): Promise<st
   return writeImageAndReceipt(request, Buffer.from(imagePart.inlineData.data, "base64"), model);
 }
 
-export async function runProvider(request: GenerationRequest): Promise<string> {
-  if (request.provider !== "gemini") {
-    throw new Error(`Provider ${request.provider} is not implemented yet.`);
+export async function generateWithOpenAI(request: GenerationRequest): Promise<string> {
+  const apiKey = requireEnv("OPENAI_API_KEY");
+  const model = request.model ?? process.env.ATELIER_OPENAI_IMAGE_MODEL ?? OPENAI_IMAGE_MODEL;
+  const client = new OpenAI({ apiKey });
+  const imagesApi = client.images as unknown as {
+    generate(input: Record<string, unknown>): Promise<{ data?: Array<{ b64_json?: string; url?: string }> }>;
+    edit(input: Record<string, unknown>): Promise<{ data?: Array<{ b64_json?: string; url?: string }> }>;
+  };
+
+  const response = request.inputImagePath
+    ? await imagesApi.edit({
+        model,
+        image: createReadStream(request.inputImagePath),
+        prompt: request.compiled.providerPrompt,
+        size: outputSizeForAspect(request.compiled.workflow.aspectRatio)
+      })
+    : await imagesApi.generate({
+        model,
+        prompt: request.compiled.providerPrompt,
+        size: outputSizeForAspect(request.compiled.workflow.aspectRatio)
+      });
+
+  const first = response.data?.[0];
+  if (!first?.b64_json) {
+    throw new Error("OpenAI image response did not include base64 image data.");
   }
-  return generateWithGemini(request);
+  return writeImageAndReceipt(request, Buffer.from(first.b64_json, "base64"), model);
+}
+
+export async function runProvider(request: GenerationRequest): Promise<string> {
+  return request.provider === "gemini" ? generateWithGemini(request) : generateWithOpenAI(request);
 }
